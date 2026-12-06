@@ -1,4 +1,4 @@
-﻿package com.university.controller;
+package com.university.controller;
 
 import com.university.dto.DepartmentRequest;
 import com.university.dto.DepartmentResponse;

@@ -1,4 +1,4 @@
-﻿package com.university.service;
+package com.university.service;
 
 import com.university.dto.DepartmentRequest;
 import com.university.dto.DepartmentResponse;
