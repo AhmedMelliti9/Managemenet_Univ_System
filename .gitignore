@@ -1,0 +1,15 @@
+# Environment / Docker secrets
+.env
+.env.*
+!.env.example
+
+# Build output
+**/target/
+**/node_modules/
+**/.next/
+**/dist/
+
+# IDE
+.idea/
+.vscode/
+*.iml

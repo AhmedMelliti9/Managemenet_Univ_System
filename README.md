@@ -74,6 +74,36 @@ npm run build
 npm run lint
 ```
 
+## Docker Setup and Run
+The application can also run with Docker Compose. The published images are:
+
+- `mellitiahmed/university-management-backend:1.0`
+- `mellitiahmed/university-management-frontend:1.0`
+
+### Prerequisites
+- Docker Desktop or Docker Engine with Compose v2
+
+### Run
+1. Create a `.env` file in the repository root:
+   ```env
+   POSTGRES_DB=management
+   POSTGRES_USER=postgres
+   POSTGRES_PASSWORD=choose-a-strong-password
+   ```
+2. Pull and start the stack:
+   ```bash
+   docker compose pull
+   docker compose up -d
+   ```
+3. Open `http://localhost:3000`. The API is available at `http://localhost:8080/api`.
+
+Services started by Compose:
+- `frontend`: Next.js frontend on port `3000`
+- `backend`: Spring Boot API on port `8080`
+- `db`: PostgreSQL 16, available only inside the Docker network
+
+Data is stored in the named volume `management-postgres-data`, so it survives container restarts and `docker compose down`. To rebuild the images from source, run `docker compose up -d --build`.
+
 ## Features
 - Departments: create, list, edit, delete.
 - Students: create, list, edit, delete; assign each student to a department.
