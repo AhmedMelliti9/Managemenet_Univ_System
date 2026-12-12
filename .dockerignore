@@ -1,12 +1,28 @@
+# Version control
 .git
 .gitignore
+.gitattributes
+
+# Local environment / secrets
 .env
 .env.*
 !.env.example
-.idea
-.vscode
-**/node_modules
-**/.next
-**/target
-**/dist
-**/*.log
+
+# Backend build output
+target/
+**/target/
+
+# Frontend dependencies and build output
+**/node_modules/
+**/dist/
+**/.vite/
+
+# IDE / OS files
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Large local assets
+img.png

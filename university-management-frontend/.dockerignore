@@ -1,10 +1,8 @@
-node_modules/
-.next/
-out/
-coverage/
+node_modules
+dist
+.vite
 .env
 .env.*
 !.env.example
-npm-debug.log*
-Dockerfile
-.dockerignore
+*.local
+.DS_Store

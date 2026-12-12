@@ -1,21 +1,30 @@
-export type EnrollmentStatus = "ENROLLED" | "COMPLETED" | "CANCELLED";
+export type EnrollmentStatus = 'ENROLLED' | 'COMPLETED' | 'CANCELLED'
+
+export const ENROLLMENT_STATUSES: EnrollmentStatus[] = [
+  'ENROLLED',
+  'COMPLETED',
+  'CANCELLED',
+]
 
 export interface Enrollment {
-  id: number;
-  enrollmentDate: string;
-  grade: string | null;
-  status: string;
-  studentId: number;
-  studentName: string;
-  courseId: number;
-  courseName: string;
-  courseCode: string;
+  id: number
+  studentId: number
+  courseId: number
+  enrollmentDate: string
+  status: EnrollmentStatus
+  grade: string | null
 }
 
 export interface EnrollmentRequest {
-  studentId?: number;
-  courseId?: number;
-  enrollmentDate?: string;
-  status: string;
-  grade: string | null;
+  studentId: number
+  courseId: number
+  enrollmentDate: string
+  status: EnrollmentStatus
+  grade: string | null
+}
+
+export interface EnrollmentUpdateRequest {
+  enrollmentDate: string
+  status: EnrollmentStatus
+  grade: string | null
 }

@@ -1,100 +1,72 @@
-import { Course, CourseRequest } from "@/types/course";
-import { Department, DepartmentRequest } from "@/types/department";
-import { Enrollment, EnrollmentRequest } from "@/types/enrollment";
-import { Professor, ProfessorRequest } from "@/types/professor";
-import {
-  Student,
-  StudentProfile,
-  StudentProfileRequest,
-  StudentRequest,
-} from "@/types/student";
+const API_URL =
+  import.meta.env.VITE_API_URL ?? 'http://localhost:8080/api'
 
-const API_URL = "http://localhost:8080/api";
+export class ApiError extends Error {
+  status: number
 
-async function request<T>(path: string, options?: RequestInit): Promise<T> {
-  const response = await fetch(`${API_URL}${path}`, {
-    headers: {
-      "Content-Type": "application/json",
-      ...(options?.headers ?? {}),
-    },
-    ...options,
-  });
+  constructor(status: number, message: string) {
+    super(message)
+    this.name = 'ApiError'
+    this.status = status
+  }
+}
 
-  if (!response.ok) {
-    let message = `Request failed (${response.status})`;
-    try {
-      const data = await response.json();
-      if (data?.error) {
-        message = data.error;
-      }
-    } catch {
-      // Ignore non-JSON error bodies
-    }
-    throw new Error(message);
+async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+  let response: Response
+
+  try {
+    response = await fetch(`${API_URL}${path}`, {
+      ...options,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(options.headers ?? {}),
+      },
+    })
+  } catch {
+    throw new ApiError(
+      0,
+      'Network error. Please make sure the backend server is running.',
+    )
   }
 
   if (response.status === 204) {
-    return undefined as T;
+    return undefined as T
   }
 
-  return response.json() as Promise<T>;
+  const text = await response.text()
+  let data: unknown = null
+  if (text) {
+    try {
+      data = JSON.parse(text)
+    } catch {
+      data = null
+    }
+  }
+
+  if (!response.ok) {
+    const message =
+      data && typeof data === 'object' && 'message' in data
+        ? String((data as { message: unknown }).message)
+        : `Request failed with status ${response.status}`
+    throw new ApiError(response.status, message)
+  }
+
+  return data as T
 }
 
-// Departments
-export const getDepartments = () => request<Department[]>("/departments");
-export const createDepartment = (body: DepartmentRequest) =>
-  request<Department>("/departments", { method: "POST", body: JSON.stringify(body) });
-export const updateDepartment = (id: number, body: DepartmentRequest) =>
-  request<Department>(`/departments/${id}`, { method: "PUT", body: JSON.stringify(body) });
-export const deleteDepartment = (id: number) =>
-  request<void>(`/departments/${id}`, { method: "DELETE" });
+export const api = {
+  get: <T>(path: string) => request<T>(path),
+  post: <T>(path: string, body: unknown) =>
+    request<T>(path, { method: 'POST', body: JSON.stringify(body) }),
+  put: <T>(path: string, body: unknown) =>
+    request<T>(path, { method: 'PUT', body: JSON.stringify(body) }),
+  delete: <T = void>(path: string) => request<T>(path, { method: 'DELETE' }),
+}
 
-// Students
-export const getStudents = () => request<Student[]>("/students");
-export const createStudent = (body: StudentRequest) =>
-  request<Student>("/students", { method: "POST", body: JSON.stringify(body) });
-export const updateStudent = (id: number, body: StudentRequest) =>
-  request<Student>(`/students/${id}`, { method: "PUT", body: JSON.stringify(body) });
-export const deleteStudent = (id: number) =>
-  request<void>(`/students/${id}`, { method: "DELETE" });
+export function getErrorMessage(error: unknown): string {
+  if (error instanceof Error) {
+    return error.message
+  }
+  return 'Something went wrong. Please try again.'
+}
 
-// Student Profiles
-export const getStudentProfile = (studentId: number) =>
-  request<StudentProfile>(`/students/${studentId}/profile`);
-export const createStudentProfile = (studentId: number, body: StudentProfileRequest) =>
-  request<StudentProfile>(`/students/${studentId}/profile`, {
-    method: "POST",
-    body: JSON.stringify(body),
-  });
-export const updateStudentProfile = (studentId: number, body: StudentProfileRequest) =>
-  request<StudentProfile>(`/students/${studentId}/profile`, {
-    method: "PUT",
-    body: JSON.stringify(body),
-  });
-
-// Professors
-export const getProfessors = () => request<Professor[]>("/professors");
-export const createProfessor = (body: ProfessorRequest) =>
-  request<Professor>("/professors", { method: "POST", body: JSON.stringify(body) });
-export const updateProfessor = (id: number, body: ProfessorRequest) =>
-  request<Professor>(`/professors/${id}`, { method: "PUT", body: JSON.stringify(body) });
-export const deleteProfessor = (id: number) =>
-  request<void>(`/professors/${id}`, { method: "DELETE" });
-
-// Courses
-export const getCourses = () => request<Course[]>("/courses");
-export const createCourse = (body: CourseRequest) =>
-  request<Course>("/courses", { method: "POST", body: JSON.stringify(body) });
-export const updateCourse = (id: number, body: CourseRequest) =>
-  request<Course>(`/courses/${id}`, { method: "PUT", body: JSON.stringify(body) });
-export const deleteCourse = (id: number) =>
-  request<void>(`/courses/${id}`, { method: "DELETE" });
-
-// Enrollments
-export const getEnrollments = () => request<Enrollment[]>("/enrollments");
-export const createEnrollment = (body: EnrollmentRequest) =>
-  request<Enrollment>("/enrollments", { method: "POST", body: JSON.stringify(body) });
-export const updateEnrollment = (id: number, body: EnrollmentRequest) =>
-  request<Enrollment>(`/enrollments/${id}`, { method: "PUT", body: JSON.stringify(body) });
-export const deleteEnrollment = (id: number) =>
-  request<void>(`/enrollments/${id}`, { method: "DELETE" });

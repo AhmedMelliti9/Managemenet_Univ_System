@@ -1,11 +1,11 @@
-name: management-university-system
+name: university-management-system
 
 services:
   db:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-management}
+      POSTGRES_DB: ${POSTGRES_DB:-univSystemDS}
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in a local .env file}
     volumes:
@@ -22,11 +22,11 @@ services:
   backend:
     image: mellitiahmed/university-management-backend:1.0
     build:
-      context: ./university-management-backend
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: backend/Dockerfile
     restart: unless-stopped
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-management}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-univSystemDS}
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-postgres}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in a local .env file}
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
@@ -47,28 +47,24 @@ services:
   frontend:
     image: mellitiahmed/university-management-frontend:1.0
     build:
-      context: ./university-management-frontend
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        VITE_API_URL: /api
     restart: unless-stopped
     ports:
-      - "3000:3000"
+      - "5173:5173"
     depends_on:
       backend:
         condition: service_healthy
-    healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/ > /dev/null 2>&1 || exit 1"]
-      interval: 10s
-      timeout: 5s
-      retries: 12
-      start_period: 20s
     networks:
       - univ-network
 
 volumes:
   postgres-data:
-    name: management-postgres-data
+    name: univ-management-postgres-data
 
 networks:
   univ-network:
-    name: management-univ-network
+    name: univ-management-network
     driver: bridge
